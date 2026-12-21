@@ -6,6 +6,8 @@
 
 Le sujet imposait un jeu mobile en réseau qui utilise les capteurs du téléphone. J'en ai fait un jeu complet : deux moussaillons parcourent une île et doivent réussir ensemble les épreuves de l'école des pirates pour embarquer sur leur premier navire.
 
+**Envie d'essayer ?** Une version Mac est disponible dans la [release v1.0](https://github.com/martindqz/moussaillon/releases/tag/v1.0) (deux Mac et une connexion internet nécessaires).
+
 <!-- Vidéo : sur github.com, éditer ce fichier et glisser ici l'extrait (moins de 10 Mo) -->
 
 <!-- Captures : remplacer par les vraies images
