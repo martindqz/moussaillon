@@ -2,7 +2,7 @@
 
 # Moussaillon
 
-**Moussaillon est un escape game coopératif pour 2 joueurs sur mobile, développé avec Unity 6 pendant mon Master 1 Informatique (Université Savoie Mont Blanc).**
+**Escape game coopératif à deux sur mobile, développé avec Unity 6 dans le cadre d'un projet universitaire.**
 
 Le sujet imposait un jeu mobile en réseau qui utilise les capteurs du téléphone. J'en ai fait un jeu complet : deux moussaillons parcourent une île et doivent réussir ensemble les épreuves de l'école des pirates pour embarquer sur leur premier navire.
 
@@ -40,34 +40,34 @@ Le jeu propose aussi 3 niveaux de difficulté (Facile, Normal, Pirate) et 6 badg
 
 ## Architecture réseau
 
-```mermaid
-flowchart LR
-    subgraph Services["Services Unity"]
-        A[Authentication<br>connexion anonyme]
-        S[Sessions<br>code de partie]
-        R[Relay<br>transit des messages]
-        RC[Remote Config<br>questions du quiz]
-    end
-
-    H[Téléphone hôte<br>serveur de jeu + joueur 1]
-    C[Téléphone client<br>joueur 2]
-
-    H -- se connecte --> A
-    C -- se connecte --> A
-    H -- crée la session --> S
-    C -- rejoint avec le code --> S
-    H <--> R
-    C <--> R
-    H -. charge .-> RC
-    C -. charge .-> RC
+```
+        ┌──────────────────────── SERVICES UNITY (cloud) ───────────────────────┐
+        │  Authentication       Sessions            Relay         Remote Config │
+        │  compte anonyme       code de partie      transporte    questions du  │
+        │                                           les messages  quiz (JSON)   │
+        └──────────▲──────────────────▲──────────────▲──▲──────────────▲────────┘
+                   │                  │              │  │              │
+   ┌───────────────┴───────────────┐  │              │  │  ┌───────────┴──────────────────┐
+   │ TÉLÉPHONE HÔTE                │◄─┴── via Relay ─┘  └─►│ TÉLÉPHONE CLIENT             │
+   │ serveur de jeu + joueur 1     │                       │ joueur 2                     │
+   │ valide et décide              │                       │ envoie ses actions, affiche  │
+   └───────────────────────────────┘                       └──────────────────────────────┘
 ```
 
 Toutes les interactions suivent le même schéma :
 
-1. Le joueur vise un objet et appuie sur le bouton d'action.
-2. Son téléphone envoie un RPC à l'hôte (`InteragirRpc`).
-3. L'hôte exécute la logique de l'objet (`SurInteraction`) : il vérifie et décide.
-4. Le résultat revient aux joueurs par RPC ou par une NetworkVariable.
+```
+JOUEUR (hôte ou client)                           HÔTE (serveur de jeu)
+
+1. InteractionJoueur trouve l'objet visé
+2. Interactable.Interagir()
+     │
+     └── InteragirRpc [SendTo.Server] ──────────► 3. SurInteraction(clientId)
+                                                     redéfinie par chaque classe :
+                                                     vérifie et décide
+                                                     │
+4. Affiche le résultat ◄── RPC ou NetworkVariable ───┘
+```
 
 Les déplacements sont synchronisés par `NetworkTransform` : chaque joueur fait autorité sur son propre personnage, et l'autre téléphone interpole sa position.
 
